@@ -92,6 +92,8 @@ def summarize(runs_by_method, drift_interval=None, paper=None):
             row["drifts not recovered"] = int(np.sum(get("not_recovered")))
         row["seeds"] = len(curves)
         table.append(row)
+    if not table:                      # no runs found: return an empty table instead of failing
+        return pd.DataFrame(), metrics
     return pd.DataFrame(table).set_index("method"), metrics
 
 
