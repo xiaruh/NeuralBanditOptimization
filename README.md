@@ -51,7 +51,7 @@ Each notebook runs top to bottom and imports its code from the folders above. On
 
 Notebooks 01–03 are independent; 04 reads the runs they saved. Each has a `QUICK_TEST` switch for a short test run.
 
-**Fast reproduction (recommended):** download the saved runs (`neuralbandit_runs.zip`, see the GitHub release of this repository) and unzip them into `MyDrive/NeuralBandit_optimization_results/` (on Colab) or `results/runs/` (locally). Then run `04_analysis.ipynb`; it regenerates every table and figure in about 2 minutes. Running 01–03 then loads everything instead of training.
+**Fast reproduction (recommended):** download `neuralbandit_runs.zip` from the [v1.0 release](https://github.com/xiaruh/NeuralBanditOptimization/releases/tag/v1.0). On Colab, unzip it into `MyDrive/`, which creates `MyDrive/NeuralBandit_optimization_results/`. Locally, unzip it and rename the folder to `results/runs/`. Then run `04_analysis.ipynb`; it regenerates every table and figure in about 2 minutes. Running 01–03 then loads everything instead of training.
 
 **Locally:**
 ```bash
