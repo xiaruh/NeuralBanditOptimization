@@ -9,7 +9,7 @@ We reproduce *A Neural Networks Committee for the Contextual Bandit Problem* (Al
 
 * **Diagnosis.** On exploration rounds (0.4% of rounds), the paper's importance-weighted update (Eq. 1) makes gradients about 370× larger. Under plain SGD those rounds cause 57% of all weight movement and drive 67% of the networks into saturation, where they stop learning.
 * **Fix.** Three unrelated ways of removing these spikes reach the same level: SGD + gradient clipping 80.8%, Adam 78.8%, and, as a diagnostic, a greedy-only update that skips exploration rounds 80.7%, against 64.0% for the SGD baseline and the paper's 76%.
-* **Adaptation.** Under concept drift, Adam/AdamW variants raise accuracy from 56% to 68–72% and cut cumulative regret by 33–37% on every seed; AdamW recovers from a drift in about 85k rounds instead of 256k.
+* **Adaptation.** Under label-rotation drift, clipped SGD achieved 74.6% final-window accuracy and Adam achieved 72.0%, compared with 57.4% for our SGD baseline. Both improved final-window accuracy and reduced the fixed-reference cumulative reward gap on all three seeds. Recovery-time results were more mixed and depended on the optimizer, restart schedule, and drift event.
 
 ## Repository layout
 
