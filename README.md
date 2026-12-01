@@ -7,7 +7,7 @@ We reproduce *A Neural Networks Committee for the Contextual Bandit Problem* (Al
 
 **Track 2 question: does modern optimization reduce regret or improve adaptation?** Yes, on both counts:
 
-* **Diagnosis.** On exploration rounds (0.4% of rounds), the paper's importance-weighted update (Eq. 1) makes gradients about 370× larger. Under plain SGD those rounds cause 57% of all weight movement and drive 67% of the networks into saturation, where they stop learning.
+* **Diagnosis.** Non-greedy (exploration) rounds are 0.4% of rounds, but the importance-weighted update makes their gradients about 370× larger. Under plain SGD they account for 57% of all weight movement, and in the last 50k instrumented rounds about 67% of the played networks' gradients on greedy rounds are near zero (below 10⁻¹²), consistent with saturated sigmoids. With clipping or Adam that share is 0%.
 * **Fix.** Three unrelated ways of removing these spikes reach the same level: SGD + gradient clipping 80.8%, Adam 78.8%, and, as a diagnostic, a greedy-only update that skips exploration rounds 80.7%, against 64.0% for the SGD baseline and the paper's 76%.
 * **Adaptation.** Under label-rotation drift, clipped SGD achieved 74.6% final-window accuracy and Adam achieved 72.0%, compared with 57.4% for our SGD baseline. Both improved final-window accuracy and reduced the fixed-reference cumulative reward gap on all three seeds. Recovery-time results were more mixed and depended on the optimizer, restart schedule, and drift event.
 
@@ -19,7 +19,7 @@ The folders follow the course's suggested architecture (only the parts this proj
 |---|---|
 | `data/covertype.py` | Loads Forest Cover Type and builds the paper's 94 binary features (5 equal-frequency bins per continuous column + 44 binary columns) |
 | `nonstationary/environment.py` | The contextual-bandit environment: one row per round, reward 1 for the true class, optional class rotation every 500k rounds (concept drift) |
-| `models/mlp_committee.py` | The committee of sigmoid MLPs (15 members × 7 actions) and the Eq. (1) loss and gradient |
+| `models/mlp_committee.py` | The committee of sigmoid MLPs (15 members × 7 actions) and the importance-weighted loss and gradient |
 | `exploration/exp3.py` | EXP3 (Eqs. 2–3) for choosing committee members, and γ-greedy action probabilities |
 | `algorithms/neuralbandit.py` | **Baseline:** NeuralBandit1, 2, 3 (Algorithms 1–3). `NeuralBandit2` takes an `optimizer` and `schedule` |
 | `algorithms/baselines.py` | Banditron, LinUCB, Contextual Thompson Sampling (the paper's comparison methods) |
