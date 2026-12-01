@@ -3,7 +3,7 @@
 NeuralBandit2 takes an `optimizer` and a learning-rate `schedule`:
     NeuralBandit2(configs)                                   -> the paper's method (plain SGD)
     NeuralBandit2(configs, optimizer=AdamW(weight_decay=0))  -> our extension (Adam)
-Everything else (committee, exploration, Eq. (1) loss and gradient, EXP3) is the same in both.
+Everything else (committee, exploration, importance-weighted loss and gradient, EXP3) is the same in both.
 """
 import numpy as np
 
@@ -18,11 +18,11 @@ class NeuralBandit2(MLPCommittee):
 
     Each round: EXP3 picks member m; m's networks score the 7 actions; the played action is drawn
     with gamma-greedy probabilities; then the played action's network is updated in EVERY member
-    with Eq. (1), and EXP3 is updated with the reward.
+    with the importance-weighted update, and EXP3 is updated with the reward.
 
     greedy_only=True is the "greedy-only update": the networks are updated only on rounds where the
     played action was the greedy one, and exploration rounds are skipped (no importance weighting).
-    This is Eq. (1) read literally as printed in the paper (indicator on the greedy action k_hat).
+    This is the literal reading of the paper's update equation (indicator on the greedy action k_hat).
     We use it as a diagnostic, not as our method (see notebooks/03_mechanism.ipynb).
     """
 
@@ -56,7 +56,7 @@ class NeuralBandit2(MLPCommittee):
         exploration_round = p < 0.5           # the played action was not the greedy one
         weighted_loss = 0.0
         if not (self.greedy_only and exploration_round):
-            # Eq. (1): loss and gradient of the played action's network (in every member) ...
+            # Importance-weighted update: loss and gradient of the played action's network (in every member) ...
             idx, W1a, grad_W1, grad_W2, weighted_loss = self.gradient(context, action, reward, p)
             # ... then the optimizer step with the scheduled learning rate.
             lr = self.learning_rates * self.schedule.multiplier(self.t)
@@ -140,7 +140,7 @@ class NeuralBandit1Parallel(MLPCommittee):
         return actions, action_probabilities
 
     def update_all(self, context, actions, rewards, action_probabilities):
-        """Eq. (1) for each agent: its own played action's network, its own reward and probability."""
+        """Importance-weighted update for each agent: its own played action's network, its own reward and probability."""
         idx = np.flatnonzero(context)
         val = context[idx].astype(np.float64)
         rows = np.arange(self.n_models)
