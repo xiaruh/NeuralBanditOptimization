@@ -3,9 +3,9 @@
 **COMSW4726 Deep Learning for Data Science · Final project · Track 2 (Modern Deep Learning Optimization)**
 Nick Pan Zhao · Ruhan Xia
 
-We reproduce *A Neural Networks Committee for the Contextual Bandit Problem* (Allesiardo, Féraud & Bouneffouf, ICONIP 2014) on Forest Cover Type, find why its neural methods underperform, and fix it by changing only the optimizer.
+We reproduce *A Neural Networks Committee for the Contextual Bandit Problem* (Allesiardo, Féraud & Bouneffouf, ICONIP 2014) on Forest Cover Type, investigate why its neural methods underperform, and test whether changing the weight update closes the gap.
 
-**Track 2 question: does modern optimization reduce regret or improve adaptation?** Yes, on both counts:
+**Track 2 question: does modern optimization reduce regret or improve adaptation?** It reduces regret clearly; for adaptation, accuracy improves but recovery time is mixed:
 
 * **Diagnosis.** Non-greedy (exploration) rounds are 0.4% of rounds, but the importance-weighted update makes their gradients about 370× larger. Under plain SGD they account for 57% of all weight movement, and in the last 50k instrumented rounds about 67% of the played networks' gradients on greedy rounds are near zero (below 10⁻¹²), consistent with saturated sigmoids. With clipping or Adam that share is 0%.
 * **Fix.** Three unrelated ways of removing these spikes reach the same level: SGD + gradient clipping 80.8%, Adam 78.8%, and, as a diagnostic, a greedy-only update that skips exploration rounds 80.7%, against 64.0% for the SGD baseline and the paper's 76%.
@@ -13,7 +13,7 @@ We reproduce *A Neural Networks Committee for the Contextual Bandit Problem* (Al
 
 ## Repository layout
 
-The folders follow the course's suggested architecture (only the parts this project uses), plus `optimization/` for our Track 2 contribution.
+The folders follow the structure suggested in the course, with `optimization/` added for our Track 2 extension.
 
 | Folder / file | What it contains |
 |---|---|
@@ -51,40 +51,20 @@ Each notebook runs top to bottom and imports its code from the folders above. On
 
 Notebooks 01–03 are independent; 04 reads the runs they saved. Each has a `QUICK_TEST` switch for a short test run.
 
-**Fast reproduction (recommended):** download `neuralbandit_runs.zip` from the [v1.0 release](https://github.com/xiaruh/NeuralBanditOptimization/releases/tag/v1.0). On Colab, unzip it into `MyDrive/`, which creates `MyDrive/NeuralBandit_optimization_results/`. Locally, unzip it and rename the folder to `results/runs/`. Then run `04_analysis.ipynb`; it regenerates every table and figure in about 2 minutes. Running 01–03 then loads everything instead of training.
+**Quickest way to reproduce the results.** Download `neuralbandit_runs.zip` from the [v1.0 release](https://github.com/xiaruh/NeuralBanditOptimization/releases/tag/v1.0) and run `04_analysis.ipynb`.
+
+* On Colab: unzip it into `MyDrive/`. This creates `MyDrive/NeuralBandit_optimization_results/`, which the notebooks use automatically.
+* Locally: unzip it and rename the folder to `results/runs/`.
+
+**On Colab:** open a notebook from GitHub (File → Open notebook → GitHub → `xiaruh/NeuralBanditOptimization`) and choose Run all. The first cell downloads the repository and mounts Google Drive, where runs are saved.
 
 **Locally:**
 ```bash
 git clone https://github.com/xiaruh/NeuralBanditOptimization.git
 cd NeuralBanditOptimization
 pip install -r requirements.txt
-cd notebooks
-jupyter notebook          # run 01 → 02 → 03 → 04
+jupyter notebook notebooks/
 ```
 
-**Colab:** open a notebook from GitHub (File → Open notebook → GitHub → `xiaruh/NeuralBanditOptimization`) and Run all; the first cell clones https://github.com/xiaruh/NeuralBanditOptimization. If the repository is private, upload its folder to `MyDrive/neuralbandit-optimization/` instead; the first cell uses it automatically.
-
-## Experimental setup
-
-* **Data:** Forest Cover Type (581,012 rows, 7 classes = 7 actions), shuffled per seed and played in a loop from a random start.
-* **Settings:** stationary; and drift, where classes rotate 1→2, …, 7→1 every 500,000 rounds. Reproduction: 2.5M rounds in both settings (the paper's Figure 1). Optimization: 2.5M rounds stationary, 1.5M rounds drift (2 drifts).
-* **Paper's hyperparameters:** γ = 0.005, EXP3 γ = 0.1, committee of hidden sizes {1, 5, 25, 50, 100} × learning rates {0.01, 0.1, 1}. Adam/AdamW use rates {1e-4, 1e-3, 1e-2}; AdamW weight decay 0.01; clipping norm 1; warm-restart period 100k.
-* **Seeds:** 0, 1, 2 for every method (identical data streams, so differences are compared seed by seed). The paper averages 10 runs.
-* **Metrics:** accuracy on the last 100k rounds (the paper's measure), cumulative regret against the paper's 93%-accurate offline model, rounds to reach 60% accuracy, recovery time after each drift.
-
-## Interpretations of the paper
-
-The paper leaves some details open; our choices (explained in `01_reproduction.ipynb`):
-
-1. **Eq. (1)** prints the indicator on the greedy action; Theorem 1 needs the played action. We use the played action with importance weight 1/P (the version analysed in Theorem 1). The literal reading (a greedy-only update that skips exploration rounds) is run in `03_mechanism.ipynb` as a diagnostic.
-2. **NeuralBandit3:** every EXP3 is updated with the observed reward ("update each EXP3 weight vector").
-3. **NeuralBandit1:** not reported in the paper; we run all 15 committee configurations independently.
-4. **Baselines:** LinUCB α = 0.5 and CTS v = 0.1, chosen by a short pilot on a separate seed.
-
-## Note on the saved runs
-
-The saved runs were produced with our earlier Colab notebooks, which contained the same code before it was moved into these folders. We checked that the code in this repository gives bit-for-bit identical rewards and weights for every method (data encoding, NeuralBandit1/2/3, all baselines, every optimizer and schedule, with and without drift). Training times in the results come from two machines (Colab CPU and a faster machine); `04_analysis.ipynb` only compares times measured on the same machine.
-
-## Reference
-
-R. Allesiardo, R. Féraud, D. Bouneffouf. *A Neural Networks Committee for the Contextual Bandit Problem.* ICONIP 2014. arXiv:1409.8191.
+## Reference (original paper)
+Elys Allesiardo, Raphaël Féraud, and Djallel Bouneffouf. 2014. A Neural Networks Committee for the Contextual Bandit Problem. In *Neural Information Processing (ICONIP 2014)*, LNCS 8834, Springer, 374–381. https://doi.org/10.1007/978-3-319-12637-1_47
