@@ -51,7 +51,7 @@ class MLPCommittee:
         return sigmoid(np.einsum("kh,kh->k", hidden, self.W2[model_index]))
 
     def gradient(self, context, action, reward, p):
-        """Loss and gradient of Eq. (1) for the played action's network, in every member.
+        """Importance-weighted loss and gradient (paper Eq. 1) for the played action's network, in every member.
 
         Loss: 0.5 * (prediction - reward)^2 / p, where p is the probability of the played action.
         Only the active input rows (idx) have a nonzero gradient, so only they are returned.
