@@ -15,7 +15,7 @@ The final tables and figures used in the paper, produced by `notebooks/04_analys
 | `table8a/8b_checkpoints_*` | Cumulative regret at fixed rounds |
 | `fig1_reproduction_regret.png` | Reproduced Figure 1 of the paper |
 | `fig_optimization_stationary.png`, `fig_optimization_drift.png` | Accuracy and regret curves of the optimizer variants |
-| `fig4_step_sizes.png` | Step sizes and saturated networks (SGD vs clipping vs Adam) |
+| `fig4_step_sizes.png` | Step sizes and near-zero gradients |
 
 Each table is saved as `.csv` and as `.tex` (booktabs, for the ACM template).
 
