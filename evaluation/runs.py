@@ -59,7 +59,7 @@ def record_step_sizes(agent, env, n_rounds):
     """Instrumented NeuralBandit2 run for the mechanism study (Figure 4).
 
     Per round: whether it was an exploration round, and for every committee member the norm of
-    the raw Eq. (1) gradient and the norm of the actual weight change made by the optimizer.
+        the raw importance-weighted gradient and the norm of the actual weight change made by the optimizer.
     """
     explore = np.zeros(n_rounds, bool)
     grad_norm = np.zeros((n_rounds, agent.n_models), np.float32)
